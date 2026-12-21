@@ -1,5 +1,6 @@
 #' @keywords internal
-#' @importFrom methods getClass
+#' @import campsismod
+#' @importFrom methods getClass new setClass setMethod representation
 #' @importFrom nlmixr2est nlmixr2
 "_PACKAGE"
 

@@ -3,10 +3,19 @@
 export(EstimationResults)
 export(EstimationSettings)
 export(estimate)
+export(nlmixr_code)
+export(nlmixr_ini)
 export(read_settings)
 export(supported_methods)
 export(to_json)
 export(write_settings)
 if (getRversion() < "4.3.0") importFrom("S7", "@")
-importFrom(methods,getClass)
+import(campsismod)
+importFrom(methods,
+  getClass,
+  new,
+  representation,
+  setClass,
+  setMethod
+)
 importFrom(nlmixr2est,nlmixr2)

@@ -1,4 +1,5 @@
 library(testthat)
+library(campsismod)
 
 context("Test the conversion to nlmixr2")
 
