@@ -40,3 +40,5 @@ Collate:
     'estimation_settings.R'
     'estimation_results.R'
     'json.R'
+    'nlmixr_conversion.R'
+    'nlmixr_model.R'
