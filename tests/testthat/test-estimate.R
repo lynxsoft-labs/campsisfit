@@ -59,6 +59,8 @@ test_that("Arguments of estimate are checked", {
   expect_error(estimate(theo_model(), dataset = "data"), regexp = "must be a data frame")
   expect_error(estimate(theo_model(), dataset = data.frame(), settings = list()), regexp = "EstimationSettings object")
   expect_error(estimate("model", dataset = data.frame()), class = "S7_error_method_not_found")
+  no_endpoint <- campsismod::model_suite$pk$`1cpt_fo`
+  expect_error(estimate(no_endpoint, dataset = data.frame()), regexp = "The model has no endpoint")
 })
 
 test_that("Campsis and reference models have the same objective function at initial estimates", {

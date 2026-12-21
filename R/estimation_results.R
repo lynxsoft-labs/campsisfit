@@ -108,3 +108,36 @@ update_model_parameters <- function(model, theta, omega) {
   model@parameters <- parameters
   return(model)
 }
+
+#' Write estimation results to a folder.
+#'
+#' The folder is created if it does not exist. It receives the following files:
+#' * `model.json`: the Campsis model with the estimated parameters (JSON v2.0)
+#' * `settings.json`: the estimation settings, see [write_settings()]
+#' * `fit.rds`: the nlmixr2 fit object, to be read with [readRDS()]
+#'
+#' @param results an [EstimationResults()] object
+#' @param folder path to the output folder
+#' @return the folder path, invisibly
+#' @export
+#' @examplesIf interactive() && requireNamespace("nlmixr2data", quietly = TRUE)
+#' file <- system.file("extdata", "theo_sd_model.json", package = "campsisfit")
+#' model <- campsismod::read.campsis(file)
+#' results <- estimate(model, nlmixr2data::theo_sd, EstimationSettings(method = "focei"))
+#' write_results(results, file.path(tempdir(), "theo_sd_focei"))
+write_results <- function(results, folder) {
+  if (!S7::S7_inherits(results, EstimationResults)) {
+    stop("Argument results must be an EstimationResults object")
+  }
+  if (!is.character(folder) || length(folder) != 1 || is.na(folder) || folder == "") {
+    stop("Argument folder must be a single, non-empty path")
+  }
+  if (file.exists(folder) && !dir.exists(folder)) {
+    stop(sprintf("'%s' is a file, not a folder", folder))
+  }
+  dir.create(folder, recursive = TRUE, showWarnings = FALSE)
+  campsismod::write(results@model, file = file.path(folder, "model.json"), version = "2.0")
+  write_settings(results@settings, file = file.path(folder, "settings.json"))
+  saveRDS(results@fit, file = file.path(folder, "fit.rds"))
+  return(invisible(folder))
+}

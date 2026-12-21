@@ -41,6 +41,9 @@ S7::method(estimate, campsis_model_class) <- function(model, dataset, settings =
   if (!S7::S7_inherits(settings, EstimationSettings)) {
     stop("Argument settings must be an EstimationSettings object")
   }
+  if (length(get_endpoints(model)) == 0) {
+    stop("The model has no endpoint: a residual error model is required for estimation")
+  }
   fit <- nlmixr2est::nlmixr2(
     object = nlmixr_function(model),
     data = dataset,
