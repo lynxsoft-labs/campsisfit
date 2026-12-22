@@ -9,8 +9,9 @@ estimate(model, dataset, settings = EstimationSettings(), ...)
 \arguments{
 \item{model}{Campsis model}
 
-\item{dataset}{data frame or tibble in the nlmixr2 data format (columns
-ID, TIME, DV, AMT, EVID, CMT, etc.)}
+\item{dataset}{Campsis dataset (see \code{\link[campsis:Dataset]{campsis::Dataset()}}), or data frame or
+tibble in the nlmixr2 data format (columns ID, TIME, DV, AMT, EVID, CMT,
+etc.). A Campsis dataset is converted with \code{campsis_dataset_to_tibble()}.}
 
 \item{settings}{estimation settings, see \code{\link[=EstimationSettings]{EstimationSettings()}}}
 

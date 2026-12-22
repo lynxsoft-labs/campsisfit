@@ -6,12 +6,12 @@ theo_model <- function() {
   return(campsismod::read.campsis(system.file("extdata", "theo_sd_model.json", package = "campsisfit")))
 }
 
+theo_campsis_dataset <- function() {
+  return(campsis::Dataset(json = file.path(test_folder, "datasets", "theo_sd.json")))
+}
+
 theo_dataset <- function() {
-  model <- theo_model()
-  model@parameters@list <- model@parameters@list |> purrr::discard(~ is(.x, "omega"))
-  dataset <- campsis::Dataset(json = file.path(test_folder, "datasets", "theo_sd.json")) |>
-    campsismod::export(dest = "rxode2", model = model)
-  return(dataset)
+  return(campsis_dataset_to_tibble(theo_campsis_dataset(), theo_model()))
 }
 
 
@@ -69,7 +69,7 @@ test_that("Theophylline model is exported to nlmixr2 without warnings", {
 })
 
 test_that("Arguments of estimate are checked", {
-  expect_error(estimate(theo_model(), dataset = "data"), regexp = "must be a data frame")
+  expect_error(estimate(theo_model(), dataset = "data"), regexp = "must be a Campsis dataset or a data frame")
   expect_error(estimate(theo_model(), dataset = data.frame(), settings = list()), regexp = "EstimationSettings object")
   expect_error(estimate("model", dataset = data.frame()), class = "S7_error_method_not_found")
   no_endpoint <- campsismod::model_suite$pk$`1cpt_fo`
@@ -82,6 +82,21 @@ test_that("Campsis and reference models have the same objective function at init
   results <- quietly(estimate(theo_model(), theo_dataset(), settings))
   ref <- quietly(nlmixr2est::nlmixr2(theo_reference, theo_dataset(), est = "focei", control = settings@control))
   expect_equal(results@fit$objf, ref$objf, tolerance = 1e-8)
+})
+
+test_that("A Campsis dataset is converted to a tibble without ETAs", {
+  dataset <- theo_dataset()
+  expect_s3_class(dataset, "tbl_df")
+  expect_false(any(grepl("^ETA", colnames(dataset))))
+  expect_true(all(c("ID", "TIME", "EVID", "DV", "AMT", "CMT") %in% colnames(dataset)))
+})
+
+test_that("estimate accepts a Campsis dataset", {
+  skip_on_cran()
+  settings <- EstimationSettings(control = no_iteration_control())
+  from_campsis <- quietly(estimate(theo_model(), theo_campsis_dataset(), settings))
+  from_tibble <- quietly(estimate(theo_model(), theo_dataset(), settings))
+  expect_equal(from_campsis@fit$objf, from_tibble@fit$objf)
 })
 
 test_that("FOCEi estimation works on theo_sd and the model is updated", {

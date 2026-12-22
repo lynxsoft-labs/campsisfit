@@ -12,8 +12,9 @@ campsis_model_class <- methods::getClass("campsis_model", where = asNamespace("c
 #' OMEGAs are written back into the Campsis model.
 #'
 #' @param model Campsis model
-#' @param dataset data frame or tibble in the nlmixr2 data format (columns
-#'   ID, TIME, DV, AMT, EVID, CMT, etc.)
+#' @param dataset Campsis dataset (see [campsis::Dataset()]), or data frame or
+#'   tibble in the nlmixr2 data format (columns ID, TIME, DV, AMT, EVID, CMT,
+#'   etc.). A Campsis dataset is converted with `campsis_dataset_to_tibble()`.
 #' @param settings estimation settings, see [EstimationSettings()]
 #' @param ... extra arguments, not used
 #' @return an [EstimationResults()] object, holding the Campsis model with the
@@ -35,8 +36,11 @@ estimate <- S7::new_generic(
 )
 
 S7::method(estimate, campsis_model_class) <- function(model, dataset, settings = EstimationSettings(), ...) {
+  if (is_campsis_dataset(dataset)) {
+    dataset <- campsis_dataset_to_tibble(dataset, model)
+  }
   if (!is.data.frame(dataset)) {
-    stop("Argument dataset must be a data frame")
+    stop("Argument dataset must be a Campsis dataset or a data frame")
   }
   if (!S7::S7_inherits(settings, EstimationSettings)) {
     stop("Argument settings must be an EstimationSettings object")
@@ -55,6 +59,25 @@ S7::method(estimate, campsis_model_class) <- function(model, dataset, settings =
     settings = settings,
     fit = fit
   ))
+}
+
+is_campsis_dataset <- function(x) {
+  return(methods::is(x, methods::getClass("dataset", where = asNamespace("campsis"))))
+}
+
+#' Convert a Campsis dataset to a tibble in the nlmixr2 data format.
+#'
+#' The dataset is exported to rxode2 with the model. Since the estimation
+#' algorithm samples the ETAs itself, all OMEGAs are discarded from the model
+#' beforehand, so that no ETAs are generated in the exported dataset.
+#'
+#' @param dataset Campsis dataset
+#' @param model Campsis model
+#' @return a tibble
+#' @export
+campsis_dataset_to_tibble <- function(dataset, model) {
+  model@parameters@list <- model@parameters@list |> purrr::discard(~ is(.x, "omega"))
+  return(campsismod::export(dataset, dest = "rxode2", model = model))
 }
 
 #' Get the nlmixr2 model function of a Campsis model.

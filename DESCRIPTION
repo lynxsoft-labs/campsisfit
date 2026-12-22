@@ -18,16 +18,19 @@ BugReports: https://github.com/lynxsoft-labs/campsisfit/issues
 Depends:
     R (>= 4.1.0)
 Imports:
+    campsis,
     campsismod (>= 1.6.0),
     jsonlite,
     jsonvalidate,
     methods,
     nlmixr2est,
+    purrr,
     S7
 Suggests:
     nlmixr2data,
     testthat (>= 3.0.0)
 Remotes:
+    campsisverse/campsis@develop,
     campsisverse/campsismod@model_extension
 Config/testthat/edition: 3
 Encoding: UTF-8

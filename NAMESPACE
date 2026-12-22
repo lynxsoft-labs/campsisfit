@@ -2,6 +2,7 @@
 
 export(EstimationResults)
 export(EstimationSettings)
+export(campsis_dataset_to_tibble)
 export(estimate)
 export(nlmixr_code)
 export(nlmixr_ini)
