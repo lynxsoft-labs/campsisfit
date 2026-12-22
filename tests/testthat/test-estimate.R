@@ -1,6 +1,19 @@
+library(testthat)
+
+test_folder <- file.path(getwd(), test_path())
+
 theo_model <- function() {
   return(campsismod::read.campsis(system.file("extdata", "theo_sd_model.json", package = "campsisfit")))
 }
+
+theo_dataset <- function() {
+  model <- theo_model()
+  model@parameters@list <- model@parameters@list |> purrr::discard(~ is(.x, "omega"))
+  dataset <- campsis::Dataset(json = file.path(test_folder, "datasets", "theo_sd.json")) |>
+    campsismod::export(dest = "rxode2", model = model)
+  return(dataset)
+}
+
 
 # Reference model from the nlmixr2 documentation
 theo_reference <- function() {
@@ -65,18 +78,16 @@ test_that("Arguments of estimate are checked", {
 
 test_that("Campsis and reference models have the same objective function at initial estimates", {
   skip_on_cran()
-  skip_if_not_installed("nlmixr2data")
   settings <- EstimationSettings(control = no_iteration_control())
-  results <- quietly(estimate(theo_model(), nlmixr2data::theo_sd, settings))
-  ref <- quietly(nlmixr2est::nlmixr2(theo_reference, nlmixr2data::theo_sd, est = "focei", control = settings@control))
+  results <- quietly(estimate(theo_model(), theo_dataset(), settings))
+  ref <- quietly(nlmixr2est::nlmixr2(theo_reference, theo_dataset(), est = "focei", control = settings@control))
   expect_equal(results@fit$objf, ref$objf, tolerance = 1e-8)
 })
 
 test_that("FOCEi estimation works on theo_sd and the model is updated", {
   skip_on_cran()
-  skip_if_not_installed("nlmixr2data")
   settings <- read_settings(system.file("extdata", "settings_focei.json", package = "campsisfit"))
-  results <- quietly(estimate(theo_model(), nlmixr2data::theo_sd, settings))
+  results <- quietly(estimate(theo_model(), theo_dataset(), settings))
   fit <- results@fit
 
   expect_true(S7::S7_inherits(results, EstimationResults))
@@ -101,7 +112,7 @@ test_that("FOCEi estimation works on theo_sd and the model is updated", {
   expect_equal(campsismod::rxode_matrix(model, type = "omega"), fit$omega)
 
   # The updated model reproduces the final objective function
-  reevaluated <- quietly(estimate(model, nlmixr2data::theo_sd, EstimationSettings(control = no_iteration_control())))
+  reevaluated <- quietly(estimate(model, theo_dataset(), EstimationSettings(control = no_iteration_control())))
   expect_equal(reevaluated@fit$objf, fit$objf, tolerance = 0.01 / fit$objf)
 
   # Exact OFV is platform-dependent (BLAS/compiler), its value is checked above
@@ -112,7 +123,7 @@ test_that("SAEM estimation works and control options are forwarded", {
   skip_on_cran()
   skip_if_not_installed("nlmixr2data")
   settings <- EstimationSettings(method = "saem", control = list(nBurn = 20, nEm = 20, print = 0))
-  results <- quietly(estimate(theo_model(), nlmixr2data::theo_sd, settings))
+  results <- quietly(estimate(theo_model(), theo_dataset(), settings))
   expect_equal(results@fit$est, "saem")
   expect_equal(results@fit$control$mcmc$niter, c(20, 20))
   expect_output(print(results), "Estimation method: saem")

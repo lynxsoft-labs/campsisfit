@@ -10,9 +10,9 @@
     { "lhs": "KEL", "rhs": "CL / VC" },
     { "type": "blank" },
     { "compartment": "DEPOT", "rate": "-KA * DEPOT", "comment": "Absorption depot" },
-    { "compartment": "CENTR", "rate": "KA * DEPOT - KEL * CENTR", "comment": "Central compartment" },
+    { "compartment": "CENTRAL", "rate": "KA * DEPOT - KEL * CENTRAL", "comment": "Central compartment" },
     { "type": "blank" },
-    { "lhs": "CP", "rhs": "CENTR / VC", "comment": "Plasma concentration" }
+    { "lhs": "CP", "rhs": "CENTRAL / VC", "comment": "Plasma concentration" }
   ],
   "endpoints": [
     {

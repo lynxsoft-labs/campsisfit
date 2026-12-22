@@ -1,0 +1,914 @@
+[
+  {
+    "type": "arm",
+    "list": [
+      {
+        "type": "arm_attributes",
+        "subjects": 1,
+        "label": "ID 1"
+      },
+      {
+        "type": "bolus",
+        "time": 0.0,
+        "amount": 319.992,
+        "compartment": [
+          "DEPOT"
+        ]
+      },
+      {
+        "type": "observed_data",
+        "cmt": "CENTRAL",
+        "records": [
+          {
+            "time": 0.0,
+            "dv": 0.74
+          },
+          {
+            "time": 0.25,
+            "dv": 2.84
+          },
+          {
+            "time": 0.57,
+            "dv": 6.57
+          },
+          {
+            "time": 1.12,
+            "dv": 10.5
+          },
+          {
+            "time": 2.02,
+            "dv": 9.66
+          },
+          {
+            "time": 3.82,
+            "dv": 8.58
+          },
+          {
+            "time": 5.1,
+            "dv": 8.36
+          },
+          {
+            "time": 7.03,
+            "dv": 7.47
+          },
+          {
+            "time": 9.05,
+            "dv": 6.89
+          },
+          {
+            "time": 12.12,
+            "dv": 5.94
+          },
+          {
+            "time": 24.37,
+            "dv": 3.28
+          }
+        ]
+      },
+      {
+        "type": "covariate",
+        "name": "WT",
+        "distribution": {
+          "type": "constant_distribution",
+          "value": 79.6
+        }
+      }
+    ]
+  },
+  {
+    "type": "arm",
+    "list": [
+      {
+        "type": "arm_attributes",
+        "subjects": 1,
+        "label": "ID 2"
+      },
+      {
+        "type": "bolus",
+        "time": 0.0,
+        "amount": 318.56,
+        "compartment": [
+          "DEPOT"
+        ]
+      },
+      {
+        "type": "observed_data",
+        "cmt": "CENTRAL",
+        "records": [
+          {
+            "time": 0.0,
+            "dv": 0.0
+          },
+          {
+            "time": 0.27,
+            "dv": 1.72
+          },
+          {
+            "time": 0.52,
+            "dv": 7.91
+          },
+          {
+            "time": 1.0,
+            "dv": 8.31
+          },
+          {
+            "time": 1.92,
+            "dv": 8.33
+          },
+          {
+            "time": 3.5,
+            "dv": 6.85
+          },
+          {
+            "time": 5.02,
+            "dv": 6.08
+          },
+          {
+            "time": 7.03,
+            "dv": 5.4
+          },
+          {
+            "time": 9.0,
+            "dv": 4.55
+          },
+          {
+            "time": 12.0,
+            "dv": 3.01
+          },
+          {
+            "time": 24.3,
+            "dv": 0.9
+          }
+        ]
+      },
+      {
+        "type": "covariate",
+        "name": "WT",
+        "distribution": {
+          "type": "constant_distribution",
+          "value": 72.4
+        }
+      }
+    ]
+  },
+  {
+    "type": "arm",
+    "list": [
+      {
+        "type": "arm_attributes",
+        "subjects": 1,
+        "label": "ID 3"
+      },
+      {
+        "type": "bolus",
+        "time": 0.0,
+        "amount": 319.365,
+        "compartment": [
+          "DEPOT"
+        ]
+      },
+      {
+        "type": "observed_data",
+        "cmt": "CENTRAL",
+        "records": [
+          {
+            "time": 0.0,
+            "dv": 0.0
+          },
+          {
+            "time": 0.27,
+            "dv": 4.4
+          },
+          {
+            "time": 0.58,
+            "dv": 6.9
+          },
+          {
+            "time": 1.02,
+            "dv": 8.2
+          },
+          {
+            "time": 2.02,
+            "dv": 7.8
+          },
+          {
+            "time": 3.62,
+            "dv": 7.5
+          },
+          {
+            "time": 5.08,
+            "dv": 6.2
+          },
+          {
+            "time": 7.07,
+            "dv": 5.3
+          },
+          {
+            "time": 9.0,
+            "dv": 4.9
+          },
+          {
+            "time": 12.15,
+            "dv": 3.7
+          },
+          {
+            "time": 24.17,
+            "dv": 1.05
+          }
+        ]
+      },
+      {
+        "type": "covariate",
+        "name": "WT",
+        "distribution": {
+          "type": "constant_distribution",
+          "value": 70.5
+        }
+      }
+    ]
+  },
+  {
+    "type": "arm",
+    "list": [
+      {
+        "type": "arm_attributes",
+        "subjects": 1,
+        "label": "ID 4"
+      },
+      {
+        "type": "bolus",
+        "time": 0.0,
+        "amount": 319.88,
+        "compartment": [
+          "DEPOT"
+        ]
+      },
+      {
+        "type": "observed_data",
+        "cmt": "CENTRAL",
+        "records": [
+          {
+            "time": 0.0,
+            "dv": 0.0
+          },
+          {
+            "time": 0.35,
+            "dv": 1.89
+          },
+          {
+            "time": 0.6,
+            "dv": 4.6
+          },
+          {
+            "time": 1.07,
+            "dv": 8.6
+          },
+          {
+            "time": 2.13,
+            "dv": 8.38
+          },
+          {
+            "time": 3.5,
+            "dv": 7.54
+          },
+          {
+            "time": 5.02,
+            "dv": 6.88
+          },
+          {
+            "time": 7.02,
+            "dv": 5.78
+          },
+          {
+            "time": 9.02,
+            "dv": 5.33
+          },
+          {
+            "time": 11.98,
+            "dv": 4.19
+          },
+          {
+            "time": 24.65,
+            "dv": 1.15
+          }
+        ]
+      },
+      {
+        "type": "covariate",
+        "name": "WT",
+        "distribution": {
+          "type": "constant_distribution",
+          "value": 72.7
+        }
+      }
+    ]
+  },
+  {
+    "type": "arm",
+    "list": [
+      {
+        "type": "arm_attributes",
+        "subjects": 1,
+        "label": "ID 5"
+      },
+      {
+        "type": "bolus",
+        "time": 0.0,
+        "amount": 319.956,
+        "compartment": [
+          "DEPOT"
+        ]
+      },
+      {
+        "type": "observed_data",
+        "cmt": "CENTRAL",
+        "records": [
+          {
+            "time": 0.0,
+            "dv": 0.0
+          },
+          {
+            "time": 0.3,
+            "dv": 2.02
+          },
+          {
+            "time": 0.52,
+            "dv": 5.63
+          },
+          {
+            "time": 1.0,
+            "dv": 11.4
+          },
+          {
+            "time": 2.02,
+            "dv": 9.33
+          },
+          {
+            "time": 3.5,
+            "dv": 8.74
+          },
+          {
+            "time": 5.02,
+            "dv": 7.56
+          },
+          {
+            "time": 7.02,
+            "dv": 7.09
+          },
+          {
+            "time": 9.1,
+            "dv": 5.9
+          },
+          {
+            "time": 12.0,
+            "dv": 4.37
+          },
+          {
+            "time": 24.35,
+            "dv": 1.57
+          }
+        ]
+      },
+      {
+        "type": "covariate",
+        "name": "WT",
+        "distribution": {
+          "type": "constant_distribution",
+          "value": 54.6
+        }
+      }
+    ]
+  },
+  {
+    "type": "arm",
+    "list": [
+      {
+        "type": "arm_attributes",
+        "subjects": 1,
+        "label": "ID 6"
+      },
+      {
+        "type": "bolus",
+        "time": 0.0,
+        "amount": 320.0,
+        "compartment": [
+          "DEPOT"
+        ]
+      },
+      {
+        "type": "observed_data",
+        "cmt": "CENTRAL",
+        "records": [
+          {
+            "time": 0.0,
+            "dv": 0.0
+          },
+          {
+            "time": 0.27,
+            "dv": 1.29
+          },
+          {
+            "time": 0.58,
+            "dv": 3.08
+          },
+          {
+            "time": 1.15,
+            "dv": 6.44
+          },
+          {
+            "time": 2.03,
+            "dv": 6.32
+          },
+          {
+            "time": 3.57,
+            "dv": 5.53
+          },
+          {
+            "time": 5.0,
+            "dv": 4.94
+          },
+          {
+            "time": 7.0,
+            "dv": 4.02
+          },
+          {
+            "time": 9.22,
+            "dv": 3.46
+          },
+          {
+            "time": 12.1,
+            "dv": 2.78
+          },
+          {
+            "time": 23.85,
+            "dv": 0.92
+          }
+        ]
+      },
+      {
+        "type": "covariate",
+        "name": "WT",
+        "distribution": {
+          "type": "constant_distribution",
+          "value": 80.0
+        }
+      }
+    ]
+  },
+  {
+    "type": "arm",
+    "list": [
+      {
+        "type": "arm_attributes",
+        "subjects": 1,
+        "label": "ID 7"
+      },
+      {
+        "type": "bolus",
+        "time": 0.0,
+        "amount": 319.77,
+        "compartment": [
+          "DEPOT"
+        ]
+      },
+      {
+        "type": "observed_data",
+        "cmt": "CENTRAL",
+        "records": [
+          {
+            "time": 0.0,
+            "dv": 0.15
+          },
+          {
+            "time": 0.25,
+            "dv": 0.85
+          },
+          {
+            "time": 0.5,
+            "dv": 2.35
+          },
+          {
+            "time": 1.02,
+            "dv": 5.02
+          },
+          {
+            "time": 2.02,
+            "dv": 6.58
+          },
+          {
+            "time": 3.48,
+            "dv": 7.09
+          },
+          {
+            "time": 5.0,
+            "dv": 6.66
+          },
+          {
+            "time": 6.98,
+            "dv": 5.25
+          },
+          {
+            "time": 9.0,
+            "dv": 4.39
+          },
+          {
+            "time": 12.05,
+            "dv": 3.53
+          },
+          {
+            "time": 24.22,
+            "dv": 1.15
+          }
+        ]
+      },
+      {
+        "type": "covariate",
+        "name": "WT",
+        "distribution": {
+          "type": "constant_distribution",
+          "value": 64.6
+        }
+      }
+    ]
+  },
+  {
+    "type": "arm",
+    "list": [
+      {
+        "type": "arm_attributes",
+        "subjects": 1,
+        "label": "ID 8"
+      },
+      {
+        "type": "bolus",
+        "time": 0.0,
+        "amount": 319.365,
+        "compartment": [
+          "DEPOT"
+        ]
+      },
+      {
+        "type": "observed_data",
+        "cmt": "CENTRAL",
+        "records": [
+          {
+            "time": 0.0,
+            "dv": 0.0
+          },
+          {
+            "time": 0.25,
+            "dv": 3.05
+          },
+          {
+            "time": 0.52,
+            "dv": 3.05
+          },
+          {
+            "time": 0.98,
+            "dv": 7.31
+          },
+          {
+            "time": 2.02,
+            "dv": 7.56
+          },
+          {
+            "time": 3.53,
+            "dv": 6.59
+          },
+          {
+            "time": 5.05,
+            "dv": 5.88
+          },
+          {
+            "time": 7.15,
+            "dv": 4.73
+          },
+          {
+            "time": 9.07,
+            "dv": 4.57
+          },
+          {
+            "time": 12.1,
+            "dv": 3.0
+          },
+          {
+            "time": 24.12,
+            "dv": 1.25
+          }
+        ]
+      },
+      {
+        "type": "covariate",
+        "name": "WT",
+        "distribution": {
+          "type": "constant_distribution",
+          "value": 70.5
+        }
+      }
+    ]
+  },
+  {
+    "type": "arm",
+    "list": [
+      {
+        "type": "arm_attributes",
+        "subjects": 1,
+        "label": "ID 9"
+      },
+      {
+        "type": "bolus",
+        "time": 0.0,
+        "amount": 267.84,
+        "compartment": [
+          "DEPOT"
+        ]
+      },
+      {
+        "type": "observed_data",
+        "cmt": "CENTRAL",
+        "records": [
+          {
+            "time": 0.0,
+            "dv": 0.0
+          },
+          {
+            "time": 0.3,
+            "dv": 7.37
+          },
+          {
+            "time": 0.63,
+            "dv": 9.03
+          },
+          {
+            "time": 1.05,
+            "dv": 7.14
+          },
+          {
+            "time": 2.02,
+            "dv": 6.33
+          },
+          {
+            "time": 3.53,
+            "dv": 5.66
+          },
+          {
+            "time": 5.02,
+            "dv": 5.67
+          },
+          {
+            "time": 7.17,
+            "dv": 4.24
+          },
+          {
+            "time": 8.8,
+            "dv": 4.11
+          },
+          {
+            "time": 11.6,
+            "dv": 3.16
+          },
+          {
+            "time": 24.43,
+            "dv": 1.12
+          }
+        ]
+      },
+      {
+        "type": "covariate",
+        "name": "WT",
+        "distribution": {
+          "type": "constant_distribution",
+          "value": 86.4
+        }
+      }
+    ]
+  },
+  {
+    "type": "arm",
+    "list": [
+      {
+        "type": "arm_attributes",
+        "subjects": 1,
+        "label": "ID 10"
+      },
+      {
+        "type": "bolus",
+        "time": 0.0,
+        "amount": 320.1,
+        "compartment": [
+          "DEPOT"
+        ]
+      },
+      {
+        "type": "observed_data",
+        "cmt": "CENTRAL",
+        "records": [
+          {
+            "time": 0.0,
+            "dv": 0.24
+          },
+          {
+            "time": 0.37,
+            "dv": 2.89
+          },
+          {
+            "time": 0.77,
+            "dv": 5.22
+          },
+          {
+            "time": 1.02,
+            "dv": 6.41
+          },
+          {
+            "time": 2.05,
+            "dv": 7.83
+          },
+          {
+            "time": 3.55,
+            "dv": 10.21
+          },
+          {
+            "time": 5.05,
+            "dv": 9.18
+          },
+          {
+            "time": 7.08,
+            "dv": 8.02
+          },
+          {
+            "time": 9.38,
+            "dv": 7.14
+          },
+          {
+            "time": 12.1,
+            "dv": 5.68
+          },
+          {
+            "time": 23.7,
+            "dv": 2.42
+          }
+        ]
+      },
+      {
+        "type": "covariate",
+        "name": "WT",
+        "distribution": {
+          "type": "constant_distribution",
+          "value": 58.2
+        }
+      }
+    ]
+  },
+  {
+    "type": "arm",
+    "list": [
+      {
+        "type": "arm_attributes",
+        "subjects": 1,
+        "label": "ID 11"
+      },
+      {
+        "type": "bolus",
+        "time": 0.0,
+        "amount": 319.8,
+        "compartment": [
+          "DEPOT"
+        ]
+      },
+      {
+        "type": "observed_data",
+        "cmt": "CENTRAL",
+        "records": [
+          {
+            "time": 0.0,
+            "dv": 0.0
+          },
+          {
+            "time": 0.25,
+            "dv": 4.86
+          },
+          {
+            "time": 0.5,
+            "dv": 7.24
+          },
+          {
+            "time": 0.98,
+            "dv": 8.0
+          },
+          {
+            "time": 1.98,
+            "dv": 6.81
+          },
+          {
+            "time": 3.6,
+            "dv": 5.87
+          },
+          {
+            "time": 5.02,
+            "dv": 5.22
+          },
+          {
+            "time": 7.03,
+            "dv": 4.45
+          },
+          {
+            "time": 9.03,
+            "dv": 3.62
+          },
+          {
+            "time": 12.12,
+            "dv": 2.69
+          },
+          {
+            "time": 24.08,
+            "dv": 0.86
+          }
+        ]
+      },
+      {
+        "type": "covariate",
+        "name": "WT",
+        "distribution": {
+          "type": "constant_distribution",
+          "value": 65.0
+        }
+      }
+    ]
+  },
+  {
+    "type": "arm",
+    "list": [
+      {
+        "type": "arm_attributes",
+        "subjects": 1,
+        "label": "ID 12"
+      },
+      {
+        "type": "bolus",
+        "time": 0.0,
+        "amount": 320.65,
+        "compartment": [
+          "DEPOT"
+        ]
+      },
+      {
+        "type": "observed_data",
+        "cmt": "CENTRAL",
+        "records": [
+          {
+            "time": 0.0,
+            "dv": 0.0
+          },
+          {
+            "time": 0.25,
+            "dv": 1.25
+          },
+          {
+            "time": 0.5,
+            "dv": 3.96
+          },
+          {
+            "time": 1.0,
+            "dv": 7.82
+          },
+          {
+            "time": 2.0,
+            "dv": 9.72
+          },
+          {
+            "time": 3.52,
+            "dv": 9.75
+          },
+          {
+            "time": 5.07,
+            "dv": 8.57
+          },
+          {
+            "time": 7.07,
+            "dv": 6.59
+          },
+          {
+            "time": 9.03,
+            "dv": 6.11
+          },
+          {
+            "time": 12.05,
+            "dv": 4.57
+          },
+          {
+            "time": 24.15,
+            "dv": 1.17
+          }
+        ]
+      },
+      {
+        "type": "covariate",
+        "name": "WT",
+        "distribution": {
+          "type": "constant_distribution",
+          "value": 60.5
+        }
+      }
+    ]
+  }
+]
