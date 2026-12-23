@@ -67,18 +67,77 @@ omega_value <- function(omega, matrix, eta1, eta2) {
   ))
 }
 
+#' Transform the THETA estimates back to the scale of the Campsis model.
+#'
+#' Mu-referenced THETAs are estimated on the log scale under the name of their
+#' mu-reference (e.g. `MU_CL`). They are exponentiated and renamed after their
+#' THETA (e.g. `THETA_CL`). Other THETAs are returned as is.
+#'
+#' @param theta named vector of THETA estimates, as returned by nlmixr2
+#' @param mu_refs mu-referenced THETAs, see [nlmixr_mu_references()]
+#' @return named vector of THETA estimates, on the natural scale
+#' @keywords internal
+back_transform_theta <- function(theta, mu_refs) {
+  for (ref in mu_refs) {
+    index <- match(ref$mu, names(theta))
+    if (!is.na(index)) {
+      theta[[index]] <- exp(theta[[index]])
+      names(theta)[index] <- ref$theta
+    }
+  }
+  return(theta)
+}
+
+#' Transform the covariance matrix of the THETA estimates back to the scale of
+#' the Campsis model.
+#'
+#' The delta method is used: \eqn{V = J \Sigma J^T}, where \eqn{\Sigma} is the
+#' covariance matrix of the estimates and \eqn{J} the Jacobian of the
+#' back-transformation. Since each THETA is transformed on its own, \eqn{J} is
+#' diagonal: its elements are \eqn{exp(MU_X)} for mu-referenced THETAs
+#' (\eqn{THETA_X = exp(MU_X)}) and 1 for the others.
+#'
+#' @param cov covariance matrix of the estimates, as returned by nlmixr2
+#' @param theta named vector of THETA estimates, as returned by nlmixr2
+#' @param mu_refs mu-referenced THETAs, see [nlmixr_mu_references()]
+#' @return covariance matrix of the THETAs on the natural scale. Rows and
+#'   columns of the other parameters (e.g. OMEGAs) are discarded.
+#' @keywords internal
+back_transform_theta_cov <- function(cov, theta, mu_refs) {
+  estimated <- intersect(colnames(cov), names(theta))
+  cov <- cov[estimated, estimated, drop = FALSE]
+  theta <- theta[estimated]
+  mu_names <- vapply(mu_refs, function(ref) ref$mu, character(1))
+  jacobian <- ifelse(estimated %in% mu_names, exp(theta), 1)
+  cov <- cov * outer(jacobian, jacobian)
+  theta_names <- names(back_transform_theta(theta, mu_refs))
+  dimnames(cov) <- list(theta_names, theta_names)
+  return(cov)
+}
+
 #' Update the parameters of a Campsis model with estimated values.
 #'
 #' THETAs are matched by name (e.g. `THETA_CL`) and OMEGAs by ETA names (e.g.
-#' `ETA_CL`). OMEGAs keep their type (e.g. `cv%`). Parameters absent from the
-#' estimates (e.g. not used in the model code) and SIGMAs are left unchanged.
+#' `ETA_CL`). Mu-referenced THETAs, estimated on the log scale (e.g. `MU_CL`),
+#' are transformed back to the natural scale. OMEGAs keep their type (e.g.
+#' `cv%`). Fixed THETAs, parameters absent from the estimates (e.g. not used in
+#' the model code) and SIGMAs are left unchanged.
 #'
-#' @param model Campsis model
-#' @param theta named vector of THETA estimates
+#' The variance-covariance matrix of the model is replaced by the one of the
+#' estimated THETAs, on the natural scale (see [back_transform_theta_cov()]).
+#' The uncertainty on the OMEGAs is not kept. Without covariance matrix, the
+#' matrix of the model is emptied, since it does not apply to the new estimates.
+#'
+#' @param model Campsis model, as exported to nlmixr2
+#' @param theta named vector of THETA estimates, as returned by nlmixr2
 #' @param omega estimated OMEGA matrix, with ETA names
+#' @param cov covariance matrix of the estimates, as returned by nlmixr2, `NULL`
+#'   if not available
 #' @return the updated Campsis model
 #' @keywords internal
-update_model_parameters <- function(model, theta, omega) {
+update_model_parameters <- function(model, theta, omega, cov = NULL) {
+  mu_refs <- nlmixr_mu_references(model)
+  natural_theta <- back_transform_theta(theta, mu_refs)
   parameters <- model@parameters
   is_diag_omega <- vapply(
     parameters@list,
@@ -93,8 +152,8 @@ update_model_parameters <- function(model, theta, omega) {
   parameters@list <- lapply(parameters@list, function(p) {
     if (methods::is(p, "theta")) {
       name <- campsismod::get_name_in_model(p)
-      if (name %in% names(theta)) {
-        p@value <- unname(theta[[name]])
+      if (name %in% names(natural_theta) && !isTRUE(p@fix)) {
+        p@value <- natural_theta[[name]]
       }
     } else if (methods::is(p, "omega")) {
       eta1 <- eta_names[match(p@index, eta_indexes)]
@@ -105,6 +164,11 @@ update_model_parameters <- function(model, theta, omega) {
     }
     return(p)
   })
+  parameters@varcov <- if (is.null(cov)) {
+    matrix(numeric(0), nrow = 0, ncol = 0)
+  } else {
+    back_transform_theta_cov(cov, theta = theta, mu_refs = mu_refs)
+  }
   model@parameters <- parameters
   return(model)
 }

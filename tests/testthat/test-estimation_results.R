@@ -39,6 +39,65 @@ test_that("Estimated parameters are written back and keep their type", {
   expect_equal(model |> get_value(campsismod::Sigma(name = "RUV")), 1)
 })
 
+mu_ref_covariates_model <- function() {
+  return(campsismod::read.campsis(file.path(test_folder, "models", "1cpt_fo_mu_ref_covariates.json")))
+}
+
+test_that("Mu-referenced THETAs are written back on the natural scale", {
+  theta <- c(MU_KA = log(1.5), MU_VC = log(8), MU_CL = log(0.2), THETA_CL_WT = 0.8, THETA_PROP_RUV = 0.15)
+  model <- campsisfit:::update_model_parameters(mu_ref_covariates_model(), theta = theta, omega = NULL)
+
+  expect_equal(model |> get_value(campsismod::Theta(name = "KA")), 1.5)
+  expect_equal(model |> get_value(campsismod::Theta(name = "VC")), 8)
+  expect_equal(model |> get_value(campsismod::Theta(name = "CL")), 0.2)
+
+  # Covariate effects and residual errors are not log-transformed
+  expect_equal(model |> get_value(campsismod::Theta(name = "CL_WT")), 0.8)
+  expect_equal(model |> get_value(campsismod::Theta(name = "PROP_RUV")), 0.15)
+
+  # No estimate
+  expect_equal(model |> get_value(campsismod::Theta(name = "VC_WT")), 1)
+})
+
+test_that("Fixed mu-referenced THETAs are left strictly unchanged", {
+  model <- mu_ref_covariates_model()
+  vc <- model |> campsismod::find(campsismod::Theta(name = "VC"))
+  vc@fix <- TRUE
+  model <- model |> campsismod::replace(vc)
+  updated <- campsisfit:::update_model_parameters(model, theta = c(MU_VC = log(10)), omega = NULL)
+  expect_identical(updated |> get_value(campsismod::Theta(name = "VC")), 10)
+})
+
+test_that("Covariance matrix of the THETAs is translated with the delta method", {
+  theta <- c(MU_VC = log(8), MU_CL = log(0.2), THETA_CL_WT = 0.8)
+  names <- c("MU_VC", "MU_CL", "THETA_CL_WT", "om.ETA_CL")
+  sd <- diag(c(0.1, 0.2, 0.3, 0.4))
+  cor <- matrix(0.5, nrow = 4, ncol = 4)
+  diag(cor) <- 1
+  cov <- sd %*% cor %*% sd
+  dimnames(cov) <- list(names, names)
+  model <- campsisfit:::update_model_parameters(mu_ref_covariates_model(), theta = theta, omega = NULL, cov = cov)
+
+  # Var(exp(MU)) = exp(MU)^2 * Var(MU), uncertainty on OMEGAs is discarded
+  varcov <- model@parameters@varcov
+  expected_names <- c("THETA_VC", "THETA_CL", "THETA_CL_WT")
+  expect_equal(dimnames(varcov), list(expected_names, expected_names))
+  expect_equal(unname(diag(varcov)), c(8 * 0.1, 0.2 * 0.2, 0.3)^2)
+  expect_equal(varcov["THETA_VC", "THETA_CL"], 8 * 0.2 * cov["MU_VC", "MU_CL"])
+  expect_equal(varcov["THETA_CL", "THETA_CL_WT"], 0.2 * cov["MU_CL", "THETA_CL_WT"])
+  expect_true(isSymmetric(varcov))
+
+  # The matrix is preserved in JSON
+  file <- tempfile(fileext = ".json")
+  on.exit(unlink(file), add = TRUE)
+  campsismod::write(model, file = file, version = "2.0")
+  expect_equal(campsismod::read.campsis(file)@parameters@varcov, varcov)
+
+  # A previous matrix does not apply to the new estimates
+  updated <- campsisfit:::update_model_parameters(model, theta = theta, omega = NULL)
+  expect_null(campsismod::get_var_cov(updated))
+})
+
 test_that("Estimation results only accept a Campsis model", {
   expect_error(EstimationResults(model = "model"), regexp = "@model must be")
   results <- EstimationResults(model = types_model(), settings = EstimationSettings(), fit = list(objf = 100))

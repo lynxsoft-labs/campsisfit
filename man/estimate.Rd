@@ -25,7 +25,13 @@ nlmixr2 fit (\verb{@fit})
 \description{
 The Campsis model is exported to nlmixr2 and fitted on the dataset with the
 method and control options given in the settings. The estimated THETAs and
-OMEGAs are written back into the Campsis model.
+OMEGAs are written back into the Campsis model, on their original scale.
+}
+\details{
+The variance-covariance matrix of the THETA estimates, if available, is
+stored in the Campsis model as well. For mu-referenced THETAs, estimated on
+the log scale, it is translated to the natural scale with the delta method.
+The uncertainty on the OMEGAs is not kept.
 }
 \examples{
 \dontshow{if (interactive() && requireNamespace("nlmixr2data", quietly = TRUE)) withAutoprint(\{ # examplesIf}

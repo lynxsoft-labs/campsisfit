@@ -9,7 +9,12 @@ campsis_model_class <- methods::getClass("campsis_model", where = asNamespace("c
 #'
 #' The Campsis model is exported to nlmixr2 and fitted on the dataset with the
 #' method and control options given in the settings. The estimated THETAs and
-#' OMEGAs are written back into the Campsis model.
+#' OMEGAs are written back into the Campsis model, on their original scale.
+#'
+#' The variance-covariance matrix of the THETA estimates, if available, is
+#' stored in the Campsis model as well. For mu-referenced THETAs, estimated on
+#' the log scale, it is translated to the natural scale with the delta method.
+#' The uncertainty on the OMEGAs is not kept.
 #'
 #' @param model Campsis model
 #' @param dataset Campsis dataset (see [campsis::Dataset()]), or data frame or
@@ -55,7 +60,7 @@ S7::method(estimate, campsis_model_class) <- function(model, dataset, settings =
     control = settings@control
   )
   return(EstimationResults(
-    model = update_model_parameters(model, theta = fit$theta, omega = fit$omega),
+    model = update_model_parameters(model, theta = fit$theta, omega = fit$omega, cov = fit$cov),
     settings = settings,
     fit = fit
   ))

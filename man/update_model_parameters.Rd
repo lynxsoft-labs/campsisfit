@@ -4,21 +4,32 @@
 \alias{update_model_parameters}
 \title{Update the parameters of a Campsis model with estimated values.}
 \usage{
-update_model_parameters(model, theta, omega)
+update_model_parameters(model, theta, omega, cov = NULL)
 }
 \arguments{
-\item{model}{Campsis model}
+\item{model}{Campsis model, as exported to nlmixr2}
 
-\item{theta}{named vector of THETA estimates}
+\item{theta}{named vector of THETA estimates, as returned by nlmixr2}
 
 \item{omega}{estimated OMEGA matrix, with ETA names}
+
+\item{cov}{covariance matrix of the estimates, as returned by nlmixr2, \code{NULL}
+if not available}
 }
 \value{
 the updated Campsis model
 }
 \description{
 THETAs are matched by name (e.g. \code{THETA_CL}) and OMEGAs by ETA names (e.g.
-\code{ETA_CL}). OMEGAs keep their type (e.g. \verb{cv\%}). Parameters absent from the
-estimates (e.g. not used in the model code) and SIGMAs are left unchanged.
+\code{ETA_CL}). Mu-referenced THETAs, estimated on the log scale (e.g. \code{MU_CL}),
+are transformed back to the natural scale. OMEGAs keep their type (e.g.
+\verb{cv\%}). Fixed THETAs, parameters absent from the estimates (e.g. not used in
+the model code) and SIGMAs are left unchanged.
+}
+\details{
+The variance-covariance matrix of the model is replaced by the one of the
+estimated THETAs, on the natural scale (see \code{\link[=back_transform_theta_cov]{back_transform_theta_cov()}}).
+The uncertainty on the OMEGAs is not kept. Without covariance matrix, the
+matrix of the model is emptied, since it does not apply to the new estimates.
 }
 \keyword{internal}
