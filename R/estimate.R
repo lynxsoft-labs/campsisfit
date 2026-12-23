@@ -62,7 +62,7 @@ S7::method(estimate, campsis_model_class) <- function(model, dataset, settings =
 }
 
 is_campsis_dataset <- function(x) {
-  return(methods::is(x, methods::getClass("dataset", where = asNamespace("campsis"))))
+  return(methods::is(x, "dataset"))
 }
 
 #' Convert a Campsis dataset to a tibble in the nlmixr2 data format.

@@ -13,8 +13,10 @@ export(write_results)
 export(write_settings)
 if (getRversion() < "4.3.0") importFrom("S7", "@")
 import(campsismod)
+importClassesFrom(campsis,dataset)
 importFrom(methods,
   getClass,
+  is,
   new,
   representation,
   setClass,

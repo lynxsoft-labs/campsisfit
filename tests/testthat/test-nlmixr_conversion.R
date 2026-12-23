@@ -1,8 +1,6 @@
 library(testthat)
 library(campsismod)
 
-context("Test the conversion to nlmixr2")
-
 source(file.path(getwd(), test_path(), "test-utils.R"))
 
 endpoints_model <- function() {

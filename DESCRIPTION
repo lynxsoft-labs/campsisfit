@@ -28,6 +28,7 @@ Imports:
     S7
 Suggests:
     nlmixr2data,
+    rxode2,
     testthat (>= 3.0.0)
 Remotes:
     campsisverse/campsis@develop,
