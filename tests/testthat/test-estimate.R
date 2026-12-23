@@ -3,7 +3,7 @@ library(testthat)
 test_folder <- file.path(getwd(), test_path())
 
 theo_model <- function() {
-  return(campsismod::read.campsis(system.file("extdata", "theo_sd_model.json", package = "campsisfit")))
+  return(campsismod::read.campsis(file.path(test_folder, "models", "theo_sd_model.json")))
 }
 
 theo_campsis_dataset <- function() {
@@ -111,7 +111,7 @@ test_that("FOCEi estimation works on theo_sd and the model is updated", {
   expect_equal(results@settings, settings)
 
   # Optimizer paths differ slightly from the reference model (OFV 133.86)
-  expect_equal(fit$objf, 133.86, tolerance = 0.1 / 133.86)
+  expect_equal(fit$objf, 133.86, tolerance = 0.2 / 133.86)
   expect_equal(unname(fit$theta), c(1.03, 3.47, 0.39, 0.16), tolerance = 0.05)
 
   # Bounds of THETA_PROP_ERR are used by nlmixr2

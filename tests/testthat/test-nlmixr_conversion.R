@@ -4,7 +4,7 @@ library(campsismod)
 source(file.path(getwd(), test_path(), "test-utils.R"))
 
 endpoints_model <- function() {
-  return(CampsisModel(json = file.path(getwd(), test_path(), "json_examples", "1cpt_fo_endpoints.json")))
+  return(CampsisModel(json = file.path(getwd(), test_path(), "models", "1cpt_fo_endpoints.json")))
 }
 
 endpoint_model <- function(error_model) {
@@ -180,11 +180,11 @@ test_that("Unnamed compartments keep their prefixed name", {
 })
 
 mu_ref_model <- function() {
-  return(CampsisModel(json = file.path(getwd(), test_path(), "json_examples", "1cpt_fo_mu_ref.json")))
+  return(CampsisModel(json = file.path(getwd(), test_path(), "models", "1cpt_fo_mu_ref.json")))
 }
 
 mu_ref_covariates_model <- function() {
-  return(CampsisModel(json = file.path(getwd(), test_path(), "json_examples", "1cpt_fo_mu_ref_covariates.json")))
+  return(CampsisModel(json = file.path(getwd(), test_path(), "models", "1cpt_fo_mu_ref_covariates.json")))
 }
 
 test_that("Mu-referenced parameters follow the nlmixr2 conventions", {

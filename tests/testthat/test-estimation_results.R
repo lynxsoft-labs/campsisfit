@@ -1,3 +1,5 @@
+test_folder <- file.path(getwd(), test_path())
+
 types_model <- function() {
   return(
     campsismod::CampsisModel() |>
@@ -45,7 +47,7 @@ test_that("Estimation results only accept a Campsis model", {
 })
 
 test_that("Estimation results are written to a folder", {
-  model <- campsismod::read.campsis(system.file("extdata", "theo_sd_model.json", package = "campsisfit"))
+  model <- campsismod::read.campsis(file.path(test_folder, "models", "theo_sd_model.json"))
   settings <- EstimationSettings(method = "saem", control = list(nBurn = 20))
   results <- EstimationResults(model = model, settings = settings, fit = list(objf = 100))
   folder <- file.path(tempfile(), "results") # Parent folders are created
