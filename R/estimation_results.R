@@ -80,15 +80,15 @@ omega_value <- function(omega, matrix, eta1, eta2) {
 #' @keywords internal
 update_model_parameters <- function(model, theta, omega) {
   parameters <- model@parameters
-  isDiagOmega <- vapply(
+  is_diag_omega <- vapply(
     parameters@list,
     function(p) methods::is(p, "omega") && campsismod::is_diag(p),
     logical(1)
   )
-  diagOmegas <- parameters@list[isDiagOmega]
-  etaNames <- vapply(diagOmegas, campsismod::get_name_in_model, character(1))
-  etaIndexes <- vapply(diagOmegas, function(p) p@index, integer(1))
-  estimatedEtas <- rownames(omega)
+  diag_omegas <- parameters@list[is_diag_omega]
+  eta_names <- vapply(diag_omegas, campsismod::get_name_in_model, character(1))
+  eta_indexes <- vapply(diag_omegas, function(p) p@index, integer(1))
+  estimated_etas <- rownames(omega)
 
   parameters@list <- lapply(parameters@list, function(p) {
     if (methods::is(p, "theta")) {
@@ -97,9 +97,9 @@ update_model_parameters <- function(model, theta, omega) {
         p@value <- unname(theta[[name]])
       }
     } else if (methods::is(p, "omega")) {
-      eta1 <- etaNames[match(p@index, etaIndexes)]
-      eta2 <- etaNames[match(p@index2, etaIndexes)]
-      if (all(c(eta1, eta2) %in% estimatedEtas)) {
+      eta1 <- eta_names[match(p@index, eta_indexes)]
+      eta2 <- eta_names[match(p@index2, eta_indexes)]
+      if (all(c(eta1, eta2) %in% estimated_etas)) {
         p@value <- omega_value(p, matrix = omega, eta1 = eta1, eta2 = eta2)
       }
     }

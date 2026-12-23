@@ -52,8 +52,8 @@ EstimationSettings <- S7::new_class(
     }
     control <- self@control
     if (length(control) > 0) {
-      controlNames <- names(control)
-      if (is.null(controlNames) || any(controlNames == "") || anyDuplicated(controlNames) > 0) {
+      control_names <- names(control)
+      if (is.null(control_names) || any(control_names == "") || anyDuplicated(control_names) > 0) {
         return("@control must be a list with unique, non-empty names")
       }
       if (!all(vapply(control, is.atomic, logical(1)))) {

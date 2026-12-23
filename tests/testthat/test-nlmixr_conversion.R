@@ -8,9 +8,9 @@ endpoints_model <- function() {
 }
 
 endpoint_model <- function(error_model) {
-  thetaAdd <- if (error_model == "proportional") NA else "ADD_RUV"
-  thetaProp <- if (error_model == "additive") NA else "PROP_RUV"
-  endpoint <- Endpoint("CONC", error_model, sigma = "RUV", theta_add = thetaAdd, theta_prop = thetaProp)
+  theta_add_name <- if (error_model == "proportional") NA else "ADD_RUV"
+  theta_prop_name <- if (error_model == "additive") NA else "PROP_RUV"
+  endpoint <- Endpoint("CONC", error_model, sigma = "RUV", theta_add = theta_add_name, theta_prop = theta_prop_name)
   return(endpoints_model() %>% replace(endpoint))
 }
 
@@ -28,7 +28,7 @@ test_that("Export method works (endpoints, un-prefixed compartments)", {
   nlmod <- endpoints_model() %>% export(dest = "nlmixr2")
   expect_s4_class(nlmod, "nlmixr_model")
 
-  omegaVar <- as.character(log(0.25^2 + 1))
+  omega_var <- as.character(log(0.25^2 + 1))
   expect_equal(
     nlmod@ini,
     c(
@@ -38,9 +38,9 @@ test_that("Export method works (endpoints, un-prefixed compartments)", {
       "THETA_CL <- 3; label(\"Clearance\")",
       "THETA_ADD_RUV <- 0.05; label(\"Additive residual error (SD)\")",
       "THETA_PROP_RUV <- 0.1; label(\"Proportional residual error (SD)\")",
-      paste0("ETA_KA ~ ", omegaVar),
-      paste0("ETA_VC ~ ", omegaVar),
-      paste0("ETA_CL ~ ", omegaVar)
+      paste0("ETA_KA ~ ", omega_var),
+      paste0("ETA_VC ~ ", omega_var),
+      paste0("ETA_CL ~ ", omega_var)
     )
   )
 
@@ -70,23 +70,23 @@ test_that("Endpoints are mapped to the nlmixr2 residual error syntax", {
     combined1 = "CONC ~ add(THETA_ADD_RUV) + prop(THETA_PROP_RUV) + combined1()",
     combined2 = "CONC ~ add(THETA_ADD_RUV) + prop(THETA_PROP_RUV) + combined2()"
   )
-  for (errorModel in names(expected)) {
-    nlmod <- export_endpoint_model(errorModel)
-    expect_equal(nlmod@model[length(nlmod@model)], expected[[errorModel]])
-    expect_match(nlmod %>% to_string(), expected[[errorModel]], fixed = TRUE)
+  for (error_model in names(expected)) {
+    nlmod <- export_endpoint_model(error_model)
+    expect_equal(nlmod@model[length(nlmod@model)], expected[[error_model]])
+    expect_match(nlmod %>% to_string(), expected[[error_model]], fixed = TRUE)
   }
 })
 
 test_that("Generated code is understood by rxode2/nlmixr2", {
   skip_if_not_installed("rxode2")
-  expectedErrType <- c(additive = "add", proportional = "prop", combined1 = "add + prop", combined2 = "add + prop")
-  for (errorModel in names(expectedErrType)) {
-    nlmod <- export_endpoint_model(errorModel)
+  expected_err_type <- c(additive = "add", proportional = "prop", combined1 = "add + prop", combined2 = "add + prop")
+  for (error_model in names(expected_err_type)) {
+    nlmod <- export_endpoint_model(error_model)
     ui <- suppressMessages(rxode2::rxode2(eval(parse(text = nlmod %>% to_string()))))
     expect_equal(as.character(ui$predDf$var), "CONC")
-    expect_equal(as.character(ui$predDf$errType), expectedErrType[[errorModel]])
-    if (errorModel %in% c("combined1", "combined2")) {
-      expect_equal(as.character(ui$predDf$addProp), errorModel)
+    expect_equal(as.character(ui$predDf$errType), expected_err_type[[error_model]])
+    if (error_model %in% c("combined1", "combined2")) {
+      expect_equal(as.character(ui$predDf$addProp), error_model)
     }
     expect_equal(ui$theta[["THETA_CL"]], 3)
     expect_equal(ui$state, c("ABS", "CENTRAL"))
@@ -189,7 +189,7 @@ mu_ref_covariates_model <- function() {
 
 test_that("Mu-referenced parameters follow the nlmixr2 conventions", {
   nlmod <- mu_ref_model() %>% export(dest = "nlmixr2")
-  omegaVar <- as.character(log(0.25^2 + 1))
+  omega_var <- as.character(log(0.25^2 + 1))
   expect_equal(
     nlmod@ini,
     c(
@@ -197,9 +197,9 @@ test_that("Mu-referenced parameters follow the nlmixr2 conventions", {
       "MU_KA <- log(1); label(\"Absorption rate\")",
       "MU_VC <- log(10); label(\"Volume of central compartment\")",
       "MU_CL <- log(3); label(\"Clearance\")",
-      paste0("ETA_KA ~ ", omegaVar),
-      paste0("ETA_VC ~ ", omegaVar),
-      paste0("ETA_CL ~ ", omegaVar)
+      paste0("ETA_KA ~ ", omega_var),
+      paste0("ETA_VC ~ ", omega_var),
+      paste0("ETA_CL ~ ", omega_var)
     )
   )
   # No TV/MU statements, no leftover blank lines, non mu-referenced BIO kept with its THETA
@@ -252,10 +252,10 @@ test_that("Mu-referencing is detected by rxode2/nlmixr2", {
   skip_if_not_installed("rxode2")
   nlmod <- mu_ref_covariates_model() %>% export(dest = "nlmixr2")
   ui <- suppressMessages(rxode2::rxode2(eval(parse(text = nlmod %>% to_string()))))
-  muRef <- ui$muRefTable
-  expect_equal(muRef$theta, c("MU_KA", "MU_VC", "MU_CL"))
-  expect_equal(muRef$eta, c("ETA_KA", "ETA_VC", "ETA_CL"))
-  expect_match(muRef$covariates[muRef$theta == "MU_CL"], "THETA_CL_WT", fixed = TRUE)
+  mu_ref <- ui$muRefTable
+  expect_equal(mu_ref$theta, c("MU_KA", "MU_VC", "MU_CL"))
+  expect_equal(mu_ref$eta, c("ETA_KA", "ETA_VC", "ETA_CL"))
+  expect_match(mu_ref$covariates[mu_ref$theta == "MU_CL"], "THETA_CL_WT", fixed = TRUE)
   expect_equal(ui$theta[["MU_CL"]], log(3))
   expect_equal(ui$theta[["THETA_BIO"]], 1)
 })

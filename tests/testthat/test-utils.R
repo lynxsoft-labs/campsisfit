@@ -1,60 +1,60 @@
 OVERWRITE_NON_REG_FILES <- FALSE
 
 to_file <- function(code, path) {
-  fileConn <- file(path)
-  writeLines(code, fileConn)
-  close(fileConn)
+  file_conn <- file(path)
+  writeLines(code, file_conn)
+  close(file_conn)
 }
 
-campsis_non_reg_path <- function(regFilename) {
-  return(file.path(getwd(), test_path(), "non_regression", "campsis", regFilename))
+campsis_non_reg_path <- function(reg_filename) {
+  return(file.path(getwd(), test_path(), "non_regression", "campsis", reg_filename))
 }
 
-mrgsolve_non_reg_path <- function(regFilename) {
-  return(file.path(getwd(), test_path(), "non_regression", "mrgsolve", paste0(regFilename, ".txt")))
+mrgsolve_non_reg_path <- function(reg_filename) {
+  return(file.path(getwd(), test_path(), "non_regression", "mrgsolve", paste0(reg_filename, ".txt")))
 }
 
-rxode_non_reg_path <- function(regFilename) {
-  return(file.path(getwd(), test_path(), "non_regression", "rxode", paste0(regFilename, ".txt")))
+rxode_non_reg_path <- function(reg_filename) {
+  return(file.path(getwd(), test_path(), "non_regression", "rxode", paste0(reg_filename, ".txt")))
 }
 
-nlmixr_non_reg_path <- function(regFilename) {
-  return(file.path(getwd(), test_path(), "non_regression", "nlmixr", paste0(regFilename, ".txt")))
+nlmixr_non_reg_path <- function(reg_filename) {
+  return(file.path(getwd(), test_path(), "non_regression", "nlmixr", paste0(reg_filename, ".txt")))
 }
 
-nlmixr_non_reg_test <- function(nlmod, regFilename) {
-  nlmodCode <- nlmod %>% to_string()
+nlmixr_non_reg_test <- function(nlmod, reg_filename) {
+  nlmod_code <- nlmod %>% to_string()
   if (OVERWRITE_NON_REG_FILES) {
-    to_file(nlmodCode, nlmixr_non_reg_path(regFilename))
+    to_file(nlmod_code, nlmixr_non_reg_path(reg_filename))
   }
-  expectedNlmodCode <- readLines(con = nlmixr_non_reg_path(regFilename)) %>% paste0(collapse = "\n")
-  expect_equal(nlmodCode, expectedNlmodCode)
+  expected_nlmod_code <- readLines(con = nlmixr_non_reg_path(reg_filename)) %>% paste0(collapse = "\n")
+  expect_equal(nlmod_code, expected_nlmod_code)
 }
 
-campsis_non_reg_test <- function(model, regFilename) {
+campsis_non_reg_test <- function(model, reg_filename) {
   if (OVERWRITE_NON_REG_FILES) {
-    model %>% write(file = campsis_non_reg_path(regFilename))
+    model %>% write(file = campsis_non_reg_path(reg_filename))
   }
-  expectedModel <- read.campsis(file = campsis_non_reg_path(regFilename))
-  expect_equal(model, expectedModel)
+  expected_model <- read.campsis(file = campsis_non_reg_path(reg_filename))
+  expect_equal(model, expected_model)
 }
 
-mrgsolve_non_reg_test <- function(mrgmod, regFilename) {
-  mrgmodCode <- mrgmod %>% to_string()
+mrgsolve_non_reg_test <- function(mrgmod, reg_filename) {
+  mrgmod_code <- mrgmod %>% to_string()
   if (OVERWRITE_NON_REG_FILES) {
-    to_file(mrgmodCode, mrgsolve_non_reg_path(regFilename))
+    to_file(mrgmod_code, mrgsolve_non_reg_path(reg_filename))
   }
-  expectedMrgmodCode <- readLines(con = mrgsolve_non_reg_path(regFilename)) %>% paste0(collapse = "\n")
-  expect_equal(mrgmodCode, expectedMrgmodCode)
+  expected_mrgmod_code <- readLines(con = mrgsolve_non_reg_path(reg_filename)) %>% paste0(collapse = "\n")
+  expect_equal(mrgmod_code, expected_mrgmod_code)
 }
 
-rxode_non_reg_test <- function(rxmod, regFilename) {
-  rxmodCode <- rxmod@code %>% paste0(collapse = "\n")
+rxode_non_reg_test <- function(rxmod, reg_filename) {
+  rxmod_code <- rxmod@code %>% paste0(collapse = "\n")
   if (OVERWRITE_NON_REG_FILES) {
-    to_file(rxmodCode, rxode_non_reg_path(regFilename))
+    to_file(rxmod_code, rxode_non_reg_path(reg_filename))
   }
-  expectedRxmodCode <- readLines(con = rxode_non_reg_path(regFilename)) %>% paste0(collapse = "\n")
-  expect_equal(rxmodCode, expectedRxmodCode)
+  expected_rxmod_code <- readLines(con = rxode_non_reg_path(reg_filename)) %>% paste0(collapse = "\n")
+  expect_equal(rxmod_code, expected_rxmod_code)
 }
 
 read_campsis_model_no_params <- function(file) {

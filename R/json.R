@@ -41,17 +41,17 @@ read_settings <- function(json) {
     stop("Argument json must be a path to a JSON file or the JSON string")
   }
   if (grepl(pattern = "^\\s*\\{", x = json)) {
-    rawJson <- json
+    raw_json <- json
   } else {
     if (!file.exists(json)) {
       stop(sprintf("File '%s' does not exist", json))
     }
-    rawJson <- paste0(readLines(json, warn = FALSE), collapse = "\n")
+    raw_json <- paste0(readLines(json, warn = FALSE), collapse = "\n")
   }
   validator <- jsonvalidate::json_schema$new(get_settings_schema())
-  validator$validate(rawJson, error = TRUE)
+  validator$validate(raw_json, error = TRUE)
 
-  data <- jsonlite::parse_json(rawJson, simplifyVector = TRUE)
+  data <- jsonlite::parse_json(raw_json, simplifyVector = TRUE)
   control <- data$control
   if (length(control) == 0) {
     control <- list()
