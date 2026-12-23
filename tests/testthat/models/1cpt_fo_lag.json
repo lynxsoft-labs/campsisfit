@@ -1,137 +1,40 @@
 {
   "version": "2.0",
   "main": [
-    {
-      "lhs": "TVLAG",
-      "rhs": "THETA_LAG"
-    },
-    {
-      "lhs": "TVBIO",
-      "rhs": "THETA_BIO"
-    },
-    {
-      "lhs": "TVKA",
-      "rhs": "THETA_KA"
-    },
-    {
-      "lhs": "TVVC",
-      "rhs": "THETA_VC"
-    },
-    {
-      "lhs": "TVCL",
-      "rhs": "THETA_CL"
-    },
-    {
-      "type": "blank"
-    },
-    {
-      "lhs": "LAG",
-      "rhs": "TVLAG * exp(ETA_LAG)"
-    },
-    {
-      "lhs": "BIO",
-      "rhs": "TVBIO"
-    },
-    {
-      "lhs": "KA",
-      "rhs": "TVKA * exp(ETA_KA)"
-    },
-    {
-      "lhs": "VC",
-      "rhs": "TVVC * exp(ETA_VC)"
-    },
-    {
-      "lhs": "CL",
-      "rhs": "TVCL * exp(ETA_CL)"
-    }
+    { "lhs": "TVLAG", "rhs": "THETA_LAG" },
+    { "lhs": "TVBIO", "rhs": "THETA_BIO" },
+    { "lhs": "TVKA", "rhs": "THETA_KA" },
+    { "lhs": "TVVC", "rhs": "THETA_VC" },
+    { "lhs": "TVCL", "rhs": "THETA_CL" },
+    { "type": "blank" },
+    { "lhs": "LAG", "rhs": "TVLAG * exp(ETA_LAG)" },
+    { "lhs": "BIO", "rhs": "TVBIO" },
+    { "lhs": "KA", "rhs": "TVKA * exp(ETA_KA)" },
+    { "lhs": "VC", "rhs": "TVVC * exp(ETA_VC)" },
+    { "lhs": "CL", "rhs": "TVCL * exp(ETA_CL)" }
   ],
   "ode": [
-    {
-      "compartment": "ABS",
-      "rate": "-KA*ABS"
-    },
-    {
-      "compartment": "CENTRAL",
-      "rate": "KA*ABS - CL/VC*CENTRAL"
-    },
-    {
-      "lhs": "CONC",
-      "rhs": "CENTRAL/VC"
-    }
+    { "compartment": "ABS", "rate": "-KA*ABS" },
+    { "compartment": "CENTRAL", "rate": "KA*ABS - CL/VC*CENTRAL" },
+    { "lhs": "CONC", "rhs": "CENTRAL/VC" }
   ],
-  "f": {
-    "ABS": "BIO"
-  },
-  "lag": {
-    "ABS": "LAG"
-  },
+  "f": { "ABS": "BIO" },
+  "lag": { "ABS": "LAG" },
+  "endpoints": [
+    { "variable": "CONC", "error_model": "combined2", "theta_prop": "PROP_ERR", "theta_add": "ADD_ERR", "sigma": "RUV", "comment": "Observed plasma concentration" }
+  ],
   "parameters": [
-    {
-      "type": "theta",
-      "unit": "h",
-      "name": "LAG",
-      "value": 1,
-      "fix": false,
-      "label": "Lag time"
-    },
-    {
-      "type": "theta",
-      "name": "BIO",
-      "value": 1,
-      "fix": false,
-      "label": "Bioavailability"
-    },
-    {
-      "type": "theta",
-      "unit": "1/h",
-      "name": "KA",
-      "value": 1,
-      "fix": false,
-      "label": "Absorption rate"
-    },
-    {
-      "type": "theta",
-      "unit": "L",
-      "name": "VC",
-      "value": 10,
-      "fix": false,
-      "label": "Volume of central compartment"
-    },
-    {
-      "type": "theta",
-      "unit": "L/h",
-      "name": "CL",
-      "value": 3,
-      "fix": false,
-      "label": "Clearance"
-    },
-    {
-      "type": "omega",
-      "name": "LAG",
-      "value": 25,
-      "fix": false,
-      "var_type": "cv%"
-    },
-    {
-      "type": "omega",
-      "name": "KA",
-      "value": 25,
-      "fix": false,
-      "var_type": "cv%"
-    },
-    {
-      "type": "omega",
-      "name": "VC",
-      "value": 25,
-      "fix": false,
-      "var_type": "cv%"
-    },
-    {
-      "type": "omega",
-      "name": "CL",
-      "value": 25,
-      "fix": false,
-      "var_type": "cv%"
-    }
+    { "type": "theta", "unit": "h", "name": "LAG", "value": 1, "fix": false, "label": "Lag time" },
+    { "type": "theta", "name": "BIO", "value": 1, "fix": true, "label": "Bioavailability" },
+    { "type": "theta", "unit": "1/h", "name": "KA", "value": 1, "fix": false, "label": "Absorption rate" },
+    { "type": "theta", "unit": "L", "name": "VC", "value": 8, "fix": false, "label": "Volume of central compartment" },
+    { "type": "theta", "unit": "L/h", "name": "CL", "value": 0.2, "fix": false, "label": "Clearance" },
+    { "type": "theta", "name": "PROP_ERR", "value": 0.2, "min": 0, "max": 1, "label": "Proportional residual error (SD)" },
+    { "type": "theta", "name": "ADD_ERR", "value": 0.1, "min": 0, "label": "Additive residual error" },
+    { "type": "omega", "name": "LAG", "value": 25, "fix": false, "var_type": "cv%" },
+    { "type": "omega", "name": "KA", "value": 25, "fix": false, "var_type": "cv%" },
+    { "type": "omega", "name": "VC", "value": 25, "fix": false, "var_type": "cv%" },
+    { "type": "omega", "name": "CL", "value": 25, "fix": false, "var_type": "cv%" },
+    { "type": "sigma", "name": "RUV", "value": 1.0, "var_type": "var" }
   ]
 }
