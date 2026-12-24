@@ -76,3 +76,13 @@ write_settings <- function(settings, file) {
   writeLines(to_json(settings), con = file)
   return(invisible(file))
 }
+
+get_gof_summary_schema <- function() {
+  return(system.file("extdata", "gof_summary.schema.json", package = "campsisfit"))
+}
+
+# Metrics which are not available (NA) are exported as null
+gof_summary_to_json <- function(gof_summary) {
+  json <- jsonlite::toJSON(gof_summary, auto_unbox = TRUE, pretty = TRUE, digits = NA, na = "null")
+  return(as.character(json))
+}

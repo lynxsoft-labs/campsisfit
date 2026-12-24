@@ -36,6 +36,18 @@ get_theta_se <- function(model, names) {
   return(uncertainty$se[match(paste0("THETA_", names), uncertainty$name)])
 }
 
+# SAEM estimation, executed once for all the tests of this file
+saem_results <- local({
+  results <- NULL
+  function() {
+    if (is.null(results)) {
+      settings <- EstimationSettings(method = "saem", control = list(nBurn = 20, nEm = 20, print = 0))
+      results <<- quietly(estimate(warfarin_model_mu(), warfarin_dataset(), settings))
+    }
+    return(results)
+  }
+})
+
 # Not converging
 # test_that("FOCEi estimation works on warfarin and the model is updated", {
 #   skip_on_cran()
@@ -66,8 +78,7 @@ get_theta_se <- function(model, names) {
 test_that("SAEM estimation works on warfarin and the model is updated", {
   skip_on_cran()
 
-  settings <- EstimationSettings(method = "saem", control = list(nBurn = 20, nEm = 20, print = 0))
-  results <- quietly(estimate(warfarin_model_mu(), warfarin_dataset(), settings))
+  results <- saem_results()
   fit <- results@fit
 
   fit_df <- fit$parFixedDf # Has MU_LAG, MU_KA, MU_VC, MU_CL
@@ -97,4 +108,80 @@ test_that("SAEM estimation works on warfarin and the model is updated", {
     unname(stats::cov2cor(varcov[theta_names, theta_names])),
     unname(stats::cov2cor(fit$cov[estimated_rows, estimated_rows]))
   )
+})
+
+test_that("SAEM estimation results are written to a folder", {
+  skip_on_cran()
+
+  results <- saem_results()
+  fit <- results@fit
+  folder <- file.path(tempfile(), "results") # Parent folders are created
+  on.exit(unlink(dirname(folder), recursive = TRUE), add = TRUE)
+  dir.create(folder, recursive = TRUE)
+  writeLines("old", file.path(folder, "etas.csv")) # Existing files are overwritten
+
+  expect_equal(quietly(write_results(results, folder)), folder)
+  expect_setequal(
+    list.files(folder),
+    c(
+      "model.campsis",
+      "predictions.csv",
+      "etas.csv",
+      "parameters.csv",
+      "gof_summary.json",
+      "settings.json",
+      "fit.rds"
+    )
+  )
+  read_table <- function(file) utils::read.csv(file.path(folder, file), check.names = FALSE)
+  read_text <- function(file) paste0(readLines(file.path(folder, file)), collapse = "\n")
+
+  # Predictions: one row per observation
+  predictions <- read_table("predictions.csv")
+  observations <- campsis_dataset_to_tibble(warfarin_dataset(), warfarin_model_mu())
+  observations <- observations[observations$EVID == 0, ]
+  expect_equal(colnames(predictions), c("ID", "TIME", "DV", "PRED", "IPRED"))
+  expect_equal(predictions$ID, observations$ID)
+  expect_equal(predictions$TIME, observations$TIME)
+  expect_equal(predictions$DV, observations$DV)
+  expect_equal(predictions$PRED, as.numeric(fit$PRED))
+  expect_equal(predictions$IPRED, as.numeric(fit$IPRED))
+
+  # Campsis model, JSON v2.0
+  json <- read_text("model.campsis")
+  expect_equal(jsonlite::parse_json(json)$version, "2.0")
+  expect_equal(campsismod::load_from_json(campsismod::CampsisModel(), json), results@model)
+
+  # ETAs: one row per subject
+  etas <- read_table("etas.csv")
+  expect_equal(colnames(etas), c("ID", paste0("ETA_", omegas)))
+  expect_equal(etas$ID, unique(observations$ID))
+  expect_equal(etas$ETA_CL, fit$eta$ETA_CL)
+
+  # Parameters
+  parameters <- read_table("parameters.csv")
+  expect_equal(colnames(parameters), c("Name", colnames(fit$parFixedDf)))
+  expect_equal(parameters$Name, rownames(fit$parFixedDf))
+  expect_equal(parameters$Estimate, unname(fit$parFixedDf$Estimate))
+  expect_equal(parameters$SE, unname(fit$parFixedDf$SE)) # NA for fixed parameters
+
+  # Goodness-of-fit summary
+  json <- read_text("gof_summary.json")
+  expect_true(jsonvalidate::json_schema$new(campsisfit:::get_gof_summary_schema())$validate(json, error = TRUE))
+  gof <- jsonlite::parse_json(json)
+  expect_equal(gof$mean_squared_error, mean((predictions$DV - predictions$IPRED)^2))
+  expect_equal(gof$objective_function_value, fit$OBJF)
+  # The OFV omits the constant of the log-likelihood, AIC, BIC and ICOMP do not
+  minus_two_ll <- gof$objective_function_value + nrow(predictions) * log(2 * pi)
+  n_parameters <- length(estimated_thetas) + length(omegas)
+  expect_equal(gof$aic, minus_two_ll + 2 * n_parameters)
+  expect_equal(gof$bic, minus_two_ll + log(nrow(predictions)) * n_parameters)
+  eigenvalues <- eigen(fit$cov)$values
+  expect_equal(gof$covariance_condition_number, max(eigenvalues) / min(eigenvalues))
+  complexity <- n_parameters / 2 * log(mean(eigenvalues) / prod(eigenvalues)^(1 / n_parameters))
+  expect_equal(gof$icomp, minus_two_ll + 2 * complexity)
+
+  # Settings and fit
+  expect_equal(read_settings(file.path(folder, "settings.json")), results@settings)
+  expect_equal(readRDS(file.path(folder, "fit.rds"))$theta, fit$theta)
 })

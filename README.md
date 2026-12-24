@@ -27,6 +27,8 @@ results
 
 results@model # Campsis model with the estimated parameters
 results@fit   # nlmixr2 fit
+
+write_results(results, "results") # Model, predictions, ETAs, parameters, goodness-of-fit summary, etc.
 ```
 
 THETA `min`/`max` values of the Campsis model are used as estimation bounds. Estimated OMEGAs are written back in their original type (e.g. `cv%`). The variance-covariance matrix of the estimated THETAs is stored in the Campsis model, on the natural scale (see `campsismod::get_var_cov()` and `campsismod::get_uncertainty()`).

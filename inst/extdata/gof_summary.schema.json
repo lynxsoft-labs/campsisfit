@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Campsisfit goodness-of-fit summary",
+  "description": "Goodness-of-fit summary of an estimation, written by the campsisfit package",
+  "type": "object",
+  "properties": {
+    "mean_squared_error": {
+      "description": "Mean squared error between the observations (DV) and the individual predictions (IPRED)",
+      "type": "number",
+      "minimum": 0
+    },
+    "objective_function_value": {
+      "description": "Objective function value (OFV) of nlmixr2: -2 x log-likelihood, without the constant n x log(2 x pi)",
+      "type": "number"
+    },
+    "aic": {
+      "description": "Akaike information criterion, based on the full log-likelihood",
+      "type": "number"
+    },
+    "bic": {
+      "description": "Bayesian information criterion, based on the full log-likelihood",
+      "type": "number"
+    },
+    "covariance_condition_number": {
+      "description": "Condition number of the covariance matrix of the estimates (largest / smallest eigenvalue), null if the matrix is not available",
+      "type": ["number", "null"]
+    },
+    "icomp": {
+      "description": "Bozdogan's information complexity criterion: -2 x full log-likelihood + 2 x C1(covariance matrix of the estimates), null if the matrix is not available or not positive definite",
+      "type": ["number", "null"]
+    }
+  },
+  "required": [
+    "mean_squared_error",
+    "objective_function_value",
+    "aic",
+    "bic",
+    "covariance_condition_number",
+    "icomp"
+  ],
+  "additionalProperties": false
+}

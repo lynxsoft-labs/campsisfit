@@ -176,9 +176,21 @@ update_model_parameters <- function(model, theta, omega, cov = NULL) {
 #' Write estimation results to a folder.
 #'
 #' The folder is created if it does not exist. It receives the following files:
-#' * `model.json`: the Campsis model with the estimated parameters (JSON v2.0)
+#' * `model.campsis`: the Campsis model with the estimated parameters (JSON v2.0)
+#' * `predictions.csv`: observations and predictions (columns ID, TIME, DV, PRED
+#'   and IPRED)
+#' * `etas.csv`: individual ETAs (column ID and one column per ETA)
+#' * `parameters.csv`: parameter estimates, as reported by nlmixr2 (`parFixedDf`),
+#'   with the parameter names in column `Name`
+#' * `gof_summary.json`: goodness-of-fit summary (mean squared error, objective
+#'   function value, AIC, BIC, condition number of the covariance matrix and
+#'   ICOMP), described by the JSON schema `inst/extdata/gof_summary.schema.json`
 #' * `settings.json`: the estimation settings, see [write_settings()]
 #' * `fit.rds`: the nlmixr2 fit object, to be read with [readRDS()]
+#'
+#' Since `model.campsis` is a JSON file without `.json` extension, it is read back
+#' with [campsismod::load_from_json()] (see examples), not
+#' [campsismod::read.campsis()].
 #'
 #' @param results an [EstimationResults()] object
 #' @param folder path to the output folder
@@ -188,7 +200,10 @@ update_model_parameters <- function(model, theta, omega, cov = NULL) {
 #' file <- system.file("extdata", "theo_sd_model.json", package = "campsisfit")
 #' model <- campsismod::read.campsis(file)
 #' results <- estimate(model, nlmixr2data::theo_sd, EstimationSettings(method = "focei"))
-#' write_results(results, file.path(tempdir(), "theo_sd_focei"))
+#' folder <- file.path(tempdir(), "theo_sd_focei")
+#' write_results(results, folder)
+#' json <- paste0(readLines(file.path(folder, "model.campsis")), collapse = "\n")
+#' campsismod::load_from_json(campsismod::CampsisModel(), json)
 write_results <- function(results, folder) {
   if (!S7::S7_inherits(results, EstimationResults)) {
     stop("Argument results must be an EstimationResults object")
@@ -200,8 +215,20 @@ write_results <- function(results, folder) {
     stop(sprintf("'%s' is a file, not a folder", folder))
   }
   dir.create(folder, recursive = TRUE, showWarnings = FALSE)
-  campsismod::write(results@model, file = file.path(folder, "model.json"), version = "2.0")
+  fit <- results@fit
+
+  # The model is converted to JSON beforehand: write() only does it for files with a .json extension
+  campsismod::export_to_json(results@model, version = "2.0") |>
+    campsismod::write(file = file.path(folder, "model.campsis"))
+  write_table(get_predictions_table(fit), file = file.path(folder, "predictions.csv"))
+  write_table(get_etas_table(fit), file = file.path(folder, "etas.csv"))
+  write_table(get_parameters_table(fit), file = file.path(folder, "parameters.csv"))
+  writeLines(gof_summary_to_json(compute_gof_summary(fit)), con = file.path(folder, "gof_summary.json"))
   write_settings(results@settings, file = file.path(folder, "settings.json"))
-  saveRDS(results@fit, file = file.path(folder, "fit.rds"))
+  saveRDS(fit, file = file.path(folder, "fit.rds"))
   return(invisible(folder))
+}
+
+write_table <- function(table, file) {
+  utils::write.csv(table, file = file, row.names = FALSE, na = "")
 }

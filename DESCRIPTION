@@ -25,7 +25,9 @@ Imports:
     methods,
     nlmixr2est,
     purrr,
-    S7
+    S7,
+    stats,
+    utils
 Suggests:
     nlmixr2data,
     rxode2,
@@ -43,6 +45,7 @@ Collate:
     'estimate.R'
     'estimation_settings.R'
     'estimation_results.R'
+    'gof_summary.R'
     'json.R'
     'nlmixr_conversion.R'
     'nlmixr_model.R'

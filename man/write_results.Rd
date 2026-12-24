@@ -17,16 +17,32 @@ the folder path, invisibly
 \description{
 The folder is created if it does not exist. It receives the following files:
 \itemize{
-\item \code{model.json}: the Campsis model with the estimated parameters (JSON v2.0)
+\item \code{model.campsis}: the Campsis model with the estimated parameters (JSON v2.0)
+\item \code{predictions.csv}: observations and predictions (columns ID, TIME, DV, PRED
+and IPRED)
+\item \code{etas.csv}: individual ETAs (column ID and one column per ETA)
+\item \code{parameters.csv}: parameter estimates, as reported by nlmixr2 (\code{parFixedDf}),
+with the parameter names in column \code{Name}
+\item \code{gof_summary.json}: goodness-of-fit summary (mean squared error, objective
+function value, AIC, BIC, condition number of the covariance matrix and
+ICOMP), described by the JSON schema \code{inst/extdata/gof_summary.schema.json}
 \item \code{settings.json}: the estimation settings, see \code{\link[=write_settings]{write_settings()}}
 \item \code{fit.rds}: the nlmixr2 fit object, to be read with \code{\link[=readRDS]{readRDS()}}
 }
+}
+\details{
+Since \code{model.campsis} is a JSON file without \code{.json} extension, it is read back
+with \code{\link[campsismod:load_from_json]{campsismod::load_from_json()}} (see examples), not
+\code{\link[campsismod:read.campsis]{campsismod::read.campsis()}}.
 }
 \examples{
 \dontshow{if (interactive() && requireNamespace("nlmixr2data", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 file <- system.file("extdata", "theo_sd_model.json", package = "campsisfit")
 model <- campsismod::read.campsis(file)
 results <- estimate(model, nlmixr2data::theo_sd, EstimationSettings(method = "focei"))
-write_results(results, file.path(tempdir(), "theo_sd_focei"))
+folder <- file.path(tempdir(), "theo_sd_focei")
+write_results(results, folder)
+json <- paste0(readLines(file.path(folder, "model.campsis")), collapse = "\n")
+campsismod::load_from_json(campsismod::CampsisModel(), json)
 \dontshow{\}) # examplesIf}
 }

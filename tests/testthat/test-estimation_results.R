@@ -105,25 +105,6 @@ test_that("Estimation results only accept a Campsis model", {
   expect_output(print(results), "Objective function value: 100")
 })
 
-test_that("Estimation results are written to a folder", {
-  model <- campsismod::read.campsis(file.path(test_folder, "models", "theo_sd_model.json"))
-  settings <- EstimationSettings(method = "saem", control = list(nBurn = 20))
-  results <- EstimationResults(model = model, settings = settings, fit = list(objf = 100))
-  folder <- file.path(tempfile(), "results") # Parent folders are created
-  on.exit(unlink(dirname(folder), recursive = TRUE), add = TRUE)
-
-  expect_equal(write_results(results, folder), folder)
-  expect_setequal(list.files(folder), c("model.json", "settings.json", "fit.rds"))
-  expect_equal(campsismod::read.campsis(file.path(folder, "model.json")), model)
-  expect_equal(read_settings(file.path(folder, "settings.json")), settings)
-  expect_equal(readRDS(file.path(folder, "fit.rds")), list(objf = 100))
-
-  # Existing files are overwritten
-  results@fit <- list(objf = 50)
-  write_results(results, folder)
-  expect_equal(readRDS(file.path(folder, "fit.rds")), list(objf = 50))
-})
-
 test_that("Arguments of write_results are checked", {
   results <- EstimationResults(model = types_model(), settings = EstimationSettings(), fit = list())
   expect_error(write_results("results", tempfile()), regexp = "EstimationResults object")
